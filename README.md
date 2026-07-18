@@ -4,8 +4,8 @@ Production-ready boilerplate for SPSEICB re-engineering project.
 
 ## Tech Stack
 
-- **Backend:** Golang 1.21+ with Gin, GORM, PostgreSQL
-- **Frontend:** React 18 + TypeScript + Tanstack ecosystem
+- **Backend:** Golang 1.26+ with Gin, GORM, PostgreSQL
+- **Frontend:** React 19 + TypeScript + Tanstack ecosystem
 - **Infrastructure:** Docker, Docker Compose, GitHub Actions
 
 ## Quick Start
@@ -49,7 +49,7 @@ spseicb-modern/
 
 - Docker Desktop 24+
 - Node.js 20.x LTS
-- Go 1.21+
+- Go 1.26+
 - Make
 
 ### Setup
