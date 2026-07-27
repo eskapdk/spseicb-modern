@@ -4,13 +4,13 @@ This task guides you through implementing standardized error codes (`pkg/errors`
 
 ## Prerequisites
 - Completed Task 0.
-- Current Directory: `D:\spseicb-modern\pkg`
+- Current Directory: `pkg`
 
 ## Step-by-Step Instructions
 
 ### 1. Write the Unit Test
 Create a test file to verify error formatting works on a Gin context:
-* **File:** `D:\spseicb-modern\pkg\response\response_test.go`
+* **File:** `pkg/response/response_test.go`
 * **Content:**
   ```go
   package response_test
@@ -22,8 +22,8 @@ Create a test file to verify error formatting works on a Gin context:
 
   	"github.com/gin-gonic/gin"
   	"github.com/stretchr/testify/assert"
-  	apperrors "github.com/<your-org>/spseicb-modern/pkg/errors"
-  	"github.com/<your-org>/spseicb-modern/pkg/response"
+  	apperrors "github.com/eskapdk/spseicb-modern/pkg/errors"
+  	"github.com/eskapdk/spseicb-modern/pkg/response"
   )
 
   func TestResponse_Error(t *testing.T) {
@@ -61,7 +61,7 @@ Install required Go external packages for the shared library:
 
 ### 4. Implement Standardized Errors
 Create the custom error mappings:
-* **File:** `D:\spseicb-modern\pkg\errors\errors.go`
+* **File:** `pkg/errors/errors.go`
 * **Content:**
   ```go
   package errors
@@ -94,7 +94,7 @@ Create the custom error mappings:
 
 ### 5. Implement JSON Response Formatter
 Create the formatter logic to translate raw and app errors into client payloads:
-* **File:** `D:\spseicb-modern\pkg\response\response.go`
+* **File:** `pkg/response/response.go`
 * **Content:**
   ```go
   package response
@@ -103,7 +103,7 @@ Create the formatter logic to translate raw and app errors into client payloads:
   	"errors"
   	"net/http"
   	"github.com/gin-gonic/gin"
-  	apperrors "github.com/<your-org>/spseicb-modern/pkg/errors"
+  	apperrors "github.com/eskapdk/spseicb-modern/pkg/errors"
   )
 
   type ErrorPayload struct {
@@ -153,7 +153,7 @@ Run the tests again:
   === RUN   TestResponse_Error
   --- PASS: TestResponse_Error (0.00s)
   PASS
-  ok      github.com/<your-org>/spseicb-modern/pkg/response  0.015s
+  ok      github.com/eskapdk/spseicb-modern/pkg/response  0.015s
   ```
 
 ### 7. Commit Changes

@@ -4,7 +4,7 @@ This task guides you through implementing the downstream Auth Service domain log
 
 ## Prerequisites
 - Completed Task 4.
-- Current Directory: `D:\spseicb-modern\services\auth-service`
+- Current Directory: `services/auth-service`
 
 ## Step-by-Step Instructions
 
@@ -18,7 +18,7 @@ Add dependency packages to the auth-service go.mod:
 
 ### 2. Implement the User Entity
 Create the simple user domain entity object:
-* **File:** `D:\spseicb-modern\services\auth-service\internal\domain\entity\user.go`
+* **File:** `services/auth-service/internal/domain/entity/user.go`
 * **Content:**
   ```go
   package entity
@@ -34,7 +34,7 @@ Create the simple user domain entity object:
 
 ### 3. Implement the Auth validation Use Case
 Implement business layer validate checks to verify JWT signatures:
-* **File:** `D:\spseicb-modern\services\auth-service\internal\usecase\auth.go`
+* **File:** `services/auth-service/internal/usecase/auth.go`
 * **Content:**
   ```go
   package usecase
@@ -43,7 +43,7 @@ Implement business layer validate checks to verify JWT signatures:
   	"context"
   	"errors"
   	"github.com/google/uuid"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/domain/entity"
+  	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/domain/entity"
   )
 
   type AuthUseCase struct {
@@ -68,19 +68,19 @@ Implement business layer validate checks to verify JWT signatures:
 
 ### 4. Implement gRPC Handler
 Implement the generated proto contract and register mapping parameters:
-* **File:** `D:\spseicb-modern\services\auth-service\internal\handler\grpc\auth_grpc.go`
+* **File:** `services/auth-service/internal/handler/grpc/auth_grpc.go`
 * **Content:**
   ```go
   package grpc
 
   import (
   	"context"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/usecase"
+  	authpb "github.com/eskapdk/spseicb-modern/proto/gen/auth"
+  	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/usecase"
   )
 
   type AuthgRPCServer struct {
-  	pb.UnimplementedAuthServiceServer
+  	authpb.UnimplementedAuthServiceServer
   	UseCase *usecase.AuthUseCase
   }
 
@@ -88,12 +88,12 @@ Implement the generated proto contract and register mapping parameters:
   	return &AuthgRPCServer{UseCase: uc}
   }
 
-  func (s *AuthgRPCServer) ValidateToken(ctx context.Context, req *pb.ValidateTokenRequest) (*pb.ValidateTokenResponse, error) {
+  func (s *AuthgRPCServer) ValidateToken(ctx context.Context, req *authpb.ValidateTokenRequest) (*authpb.ValidateTokenResponse, error) {
   	user, err := s.UseCase.Validate(ctx, req.Token)
   	if err != nil {
-  		return &pb.ValidateTokenResponse{Valid: false}, nil
+  		return &authpb.ValidateTokenResponse{Valid: false}, nil
   	}
-  	return &pb.ValidateTokenResponse{
+  	return &authpb.ValidateTokenResponse{
   		Valid:  true,
   		UserId: user.ID.String(),
   		Email:  user.Email,
@@ -104,7 +104,7 @@ Implement the generated proto contract and register mapping parameters:
 
 ### 5. Create service entrypoint main.go
 Create the listener setup mapping usecase bindings:
-* **File:** `D:\spseicb-modern\services\auth-service\cmd\main.go`
+* **File:** `services/auth-service/cmd/main.go`
 * **Content:**
   ```go
   package main
@@ -114,9 +114,9 @@ Create the listener setup mapping usecase bindings:
   	"net"
 
   	"google.golang.org/grpc"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
-  	authgrpc "github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/usecase"
+  	authpb "github.com/eskapdk/spseicb-modern/proto/gen/auth"
+  	authgrpc "github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc"
+  	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/usecase"
   )
 
   func main() {
@@ -127,7 +127,7 @@ Create the listener setup mapping usecase bindings:
 
   	uc := usecase.NewAuthUseCase("secret")
   	grpcServer := grpc.NewServer()
-  	pb.RegisterAuthServiceServer(grpcServer, authgrpc.NewAuthgRPCServer(uc))
+  	authpb.RegisterAuthServiceServer(grpcServer, authgrpc.NewAuthgRPCServer(uc))
 
   	log.Printf("gRPC server listening on :9081")
   	if err := grpcServer.Serve(lis); err != nil {

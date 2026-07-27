@@ -24,13 +24,13 @@ Create the proto directories at project root:
 
 ### 2. Define Auth gRPC Protobuf Contract
 Create the protocol schema defining the Token validation contract:
-* **File:** `D:\spseicb-modern\proto\auth\auth.proto`
+* **File:** `proto/auth/auth.proto`
 * **Content:**
   ```protobuf
   syntax = "proto3";
   package auth;
   
-  option go_package = "github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb";
+  option go_package = "github.com/eskapdk/spseicb-modern/proto/gen/auth";
 
   service AuthService {
     rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
@@ -48,39 +48,64 @@ Create the protocol schema defining the Token validation contract:
   }
   ```
 
-### 3. Create Compilation Script
+> **Why `proto/gen/` and not the auth service?** The stubs are a contract that
+> both the gateway and the auth service import. A package under a service's
+> `internal/` tree cannot be imported from another module, so generating there
+> makes the gateway impossible to compile. See
+> [ADR 0001](../../adr/0001-generated-proto-code-lives-in-shared-module.md).
+
+### 3. Create the shared contract module
+The generated stubs need their own module so every service can depend on them:
+* **File:** `proto/go.mod`
+* **Content:**
+  ```text
+  module github.com/eskapdk/spseicb-modern/proto
+
+  go 1.26
+  ```
+* Add it to the workspace in `go.work` alongside `./pkg` and the services.
+
+### 4. Create Compilation Script
 Create a helper compilation shell script to generate Go binding codes automatically:
-* **File:** `D:\spseicb-modern\scripts\proto-gen.sh`
+* **File:** `scripts/proto-gen.sh`
 * **Content:**
   ```bash
-  #!/bin/bash
-  mkdir -p services/auth-service/internal/handler/grpc/pb
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  OUT_DIR="proto/gen"
+  mkdir -p "$OUT_DIR"
+
   protoc --proto_path=proto \
-    --go_out=services/auth-service/internal/handler/grpc/pb --go_opt=paths=source_relative \
-    --go-grpc_out=services/auth-service/internal/handler/grpc/pb --go-grpc_opt=paths=source_relative \
+    --go_out="$OUT_DIR" --go_opt=paths=source_relative \
+    --go-grpc_out="$OUT_DIR" --go-grpc_opt=paths=source_relative \
     proto/auth/auth.proto
-  echo "Protobuf compiled successfully!"
+
+  echo "Protobuf compiled successfully into ${OUT_DIR}/"
   ```
 
-### 4. Execute Protobuf compiler script
+### 5. Execute Protobuf compiler script
 Make script executable and run:
-* **Commands (Git Bash / Linux):**
+* **Commands:**
   ```bash
   chmod +x scripts/proto-gen.sh
-  ./scripts/proto-gen.sh
+  ./scripts/proto-gen.sh      # or: make proto-gen
   ```
 * **Expected Output:**
   ```
-  Protobuf compiled successfully!
+  Protobuf compiled successfully into proto/gen/
   ```
-  This creates two new files in `services/auth-service/internal/handler/grpc/pb/`:
+  This creates two new files in `proto/gen/auth/`:
   - `auth.pb.go`
   - `auth_grpc.pb.go`
 
-### 5. Commit Changes
+  Both declare `package auth` and are imported as
+  `authpb "github.com/eskapdk/spseicb-modern/proto/gen/auth"`.
+
+### 6. Commit Changes
 Save your progress:
 * **Commands:**
   ```bash
-  git add proto/auth/auth.proto scripts/proto-gen.sh services/auth-service/internal/handler/grpc/pb/
+  git add proto/ scripts/proto-gen.sh go.work
   git commit -m "proto: define auth service contract and add compilation scripts"
   ```

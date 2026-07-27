@@ -5,13 +5,13 @@ This task guides you through scaffolding a clean React 19 client project equippe
 ## Prerequisites
 - Completed Task 6.
 - Installed Node.js 20+ and NPM.
-- Current Directory: `D:\spseicb-modern\frontend`
+- Current Directory: `frontend`
 
 ## Step-by-Step Instructions
 
 ### 1. Write the package configuration file
 Create package configurations resolving dependency versions:
-* **File:** `D:\spseicb-modern\frontend\package.json`
+* **File:** `frontend/package.json`
 * **Content:**
   ```json
   {
@@ -48,7 +48,7 @@ Create package configurations resolving dependency versions:
 
 ### 2. Configure Vite bundler alias structures
 Write Vite config:
-* **File:** `D:\spseicb-modern\frontend\vite.config.ts`
+* **File:** `frontend/vite.config.ts`
 * **Content:**
   ```typescript
   import { defineConfig } from 'vite';
@@ -71,7 +71,7 @@ Write Vite config:
 
 ### 3. Enforce strict TypeScript compilation boundaries
 Write TypeScript rules:
-* **File:** `D:\spseicb-modern\frontend\tsconfig.json`
+* **File:** `frontend/tsconfig.json`
 * **Content:**
   ```json
   {
@@ -111,7 +111,7 @@ Create source index directory and entrypoints:
   ```bash
   mkdir src
   ```
-* **File:** `D:\spseicb-modern\frontend\src\main.tsx`
+* **File:** `frontend/src/main.tsx`
 * **Content:**
   ```typescript
   import React from 'react';

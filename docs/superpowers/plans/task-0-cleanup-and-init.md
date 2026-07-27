@@ -4,7 +4,7 @@ This task guides you through cleaning up the existing legacy structures in the w
 
 ## Prerequisites
 - Installed Go 1.26+
-- Powershell or Command Prompt (within the project root `D:\spseicb-modern`)
+- Powershell or Command Prompt (within the project root `the repository root`)
 
 ## Step-by-Step Instructions
 
@@ -29,45 +29,45 @@ Create the required directory boundaries:
 
 ### 3. Create Shared Package Module (`pkg/go.mod`)
 Create the file `pkg/go.mod` to define the shared module path:
-* **File:** `D:\spseicb-modern\pkg\go.mod`
+* **File:** `pkg/go.mod`
 * **Content:**
   ```go
-  module github.com/<your-org>/spseicb-modern/pkg
+  module github.com/eskapdk/spseicb-modern/pkg
 
   go 1.26
   ```
 
 ### 4. Create Gateway Service Module (`services/gateway/go.mod`)
 Create the file `services/gateway/go.mod`:
-* **File:** `D:\spseicb-modern\services/gateway/go.mod`
+* **File:** `services/gateway/go.mod`
 * **Content:**
   ```go
-  module github.com/<your-org>/spseicb-modern/services/gateway
+  module github.com/eskapdk/spseicb-modern/services/gateway
 
   go 1.26
   ```
 
 ### 5. Create Auth Service Module (`services/auth-service/go.mod`)
 Create the file `services/auth-service/go.mod`:
-* **File:** `D:\spseicb-modern\services/auth-service/go.mod`
+* **File:** `services/auth-service/go.mod`
 * **Content:**
   ```go
-  module github.com/<your-org>/spseicb-modern/services/auth-service
+  module github.com/eskapdk/spseicb-modern/services/auth-service
 
   go 1.26
   ```
 
 ### 6. Create Service Dummy File
 Create a dummy file at the services directory to support future wildcard compilation scopes:
-* **File:** `D:\spseicb-modern\services/services.go`
+* **File:** `services/services.go`
 * **Content:**
   ```go
   package services
   ```
 
 ### 7. Create Root Go Workspace (`go.work`)
-Create a `go.work` file at the root of `D:\spseicb-modern\` to link all Go modules together:
-* **File:** `D:\spseicb-modern\go.work`
+Create a `go.work` file at the root of `the repository root\` to link all Go modules together:
+* **File:** `go.work`
 * **Content:**
   ```go
   go 1.26

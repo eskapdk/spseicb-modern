@@ -1,0 +1,90 @@
+# Development orchestration. Run from the repository root:
+#   docker compose -f deployments/docker-compose.dev.yml up -d
+name: spseicb-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@spseicb.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  auth-service:
+    build:
+      context: ../
+      dockerfile: deployments/dockerfiles/go-service.Dockerfile
+      args:
+        SERVICE_PATH: services/auth-service
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: info
+      GRPC_PORT: "9081"
+      HTTP_PORT: "8081"
+      # Development-only secret. Production supplies this from the secret store.
+      JWT_SECRET: dev-secret-change-me-32-characters
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: spseicb_auth
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8081:8081"
+      - "9081:9081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  gateway:
+    build:
+      context: ../
+      dockerfile: deployments/dockerfiles/go-service.Dockerfile
+      args:
+        SERVICE_PATH: services/gateway
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: info
+      HTTP_PORT: "8080"
+      # Service names, not localhost: each container has its own loopback.
+      AUTH_GRPC_ADDR: auth-service:9081
+      AUTH_HTTP_ADDR: http://auth-service:8081
+      ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      auth-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pg_data:

@@ -5,7 +5,7 @@
 > Violations must be caught in code review. No exception ships to production.
 
 **Effective Date:** 2026-07-18
-**Architecture Reference:** [Design Spec v2](file:///D:/spseicb-modern/docs/superpowers/specs/2026-07-16-spseicb-boilerplate-v2-design.md)
+**Architecture Reference:** [Design Spec v2](superpowers/specs/2026-07-16-spseicb-boilerplate-v2-design.md)
 
 ---
 

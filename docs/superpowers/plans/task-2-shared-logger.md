@@ -4,13 +4,13 @@ This task guides you through implementing structured Logging using Zap, configur
 
 ## Prerequisites
 - Completed Task 1.
-- Current Directory: `D:\spseicb-modern\pkg`
+- Current Directory: `pkg`
 
 ## Step-by-Step Instructions
 
 ### 1. Write the Unit Test
 Create a test to check if logger middleware intercepts and processes Gin requests with correlation tracing headers:
-* **File:** `D:\spseicb-modern\pkg\logger\logger_test.go`
+* **File:** `pkg/logger/logger_test.go`
 * **Content:**
   ```go
   package logger_test
@@ -22,7 +22,7 @@ Create a test to check if logger middleware intercepts and processes Gin request
 
   	"github.com/gin-gonic/gin"
   	"github.com/stretchr/testify/assert"
-  	"github.com/<your-org>/spseicb-modern/pkg/logger"
+  	"github.com/eskapdk/spseicb-modern/pkg/logger"
   )
 
   func TestLogger_Middleware(t *testing.T) {
@@ -61,7 +61,7 @@ Install Uber Zap logger package:
 
 ### 4. Implement Structured Logger Middleware
 Write the logging utilities and standard structured logs extractor:
-* **File:** `D:\spseicb-modern\pkg\logger\logger.go`
+* **File:** `pkg/logger/logger.go`
 * **Content:**
   ```go
   package logger
@@ -115,7 +115,7 @@ Run tests:
   {"level":"info","ts":"...","caller":"logger/logger.go:30","msg":"Request handled","request_id":"test-uuid-1234","method":"GET","path":"/ping","query":"","status":200,"latency":0}
   --- PASS: TestLogger_Middleware (0.00s)
   PASS
-  ok      github.com/<your-org>/spseicb-modern/pkg/logger    0.012s
+  ok      github.com/eskapdk/spseicb-modern/pkg/logger    0.012s
   ```
 
 ### 6. Commit Changes

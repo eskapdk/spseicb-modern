@@ -4,13 +4,13 @@ This task guides you through implementing the GORM connection wrapper for Postgr
 
 ## Prerequisites
 - Completed Task 2.
-- Current Directory: `D:\spseicb-modern\pkg`
+- Current Directory: `pkg`
 
 ## Step-by-Step Instructions
 
 ### 1. Write the Unit Test
 Create a database connection test checking connection errors for invalid database coordinates:
-* **File:** `D:\spseicb-modern\pkg\database\postgres_test.go`
+* **File:** `pkg/database/postgres_test.go`
 * **Content:**
   ```go
   package database_test
@@ -18,7 +18,7 @@ Create a database connection test checking connection errors for invalid databas
   import (
   	"testing"
   	"github.com/stretchr/testify/assert"
-  	"github.com/<your-org>/spseicb-modern/pkg/database"
+  	"github.com/eskapdk/spseicb-modern/pkg/database"
   )
 
   func TestPostgres_InvalidConn(t *testing.T) {
@@ -53,7 +53,7 @@ Add GORM and GORM PostgreSQL driver dependencies:
 
 ### 4. Implement database postgres client helper
 Create connection initialization code mapping structure config parameters:
-* **File:** `D:\spseicb-modern\pkg\database\postgres.go`
+* **File:** `pkg/database/postgres.go`
 * **Content:**
   ```go
   package database
@@ -74,12 +74,25 @@ Create connection initialization code mapping structure config parameters:
   }
 
   // NewPostgres creates an active gorm database connection pointer.
+  // On failure it returns a nil handle: gorm.Open otherwise hands back a *gorm.DB
+  // that carries the error internally, which callers routinely mistake for a
+  // usable connection.
   func NewPostgres(cfg Config) (*gorm.DB, error) {
   	dsn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
   		cfg.Host, cfg.Port, cfg.User, cfg.Password, cfg.DBName)
-  	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+
+  	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+  	if err != nil {
+  		return nil, fmt.Errorf("connect postgres %s:%d/%s: %w", cfg.Host, cfg.Port, cfg.DBName, err)
+  	}
+  	return db, nil
   }
   ```
+
+  > **Note:** returning `gorm.Open(...)` directly — as an earlier draft of this
+  > plan did — makes `TestPostgres_InvalidConn` fail. `gorm.Open` returns a
+  > non-nil `*gorm.DB` even when the connection fails, while the test asserts a
+  > nil handle. Wrapping the error also satisfies constitution §2.3.
 
 ### 5. Verify Tests Pass
 Run the tests:
@@ -92,7 +105,7 @@ Run the tests:
   === RUN   TestPostgres_InvalidConn
   --- PASS: TestPostgres_InvalidConn (0.01s)
   PASS
-  ok      github.com/<your-org>/spseicb-modern/pkg/database  0.021s
+  ok      github.com/eskapdk/spseicb-modern/pkg/database  0.021s
   ```
 
 ### 6. Commit Changes

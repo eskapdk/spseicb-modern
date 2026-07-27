@@ -9,10 +9,19 @@ import (
 )
 
 // New instantiates a production-ready structured logger context.
+// An unparseable level falls back to info rather than failing the boot.
 func New(levelStr string) *zap.Logger {
 	config := zap.NewProductionConfig()
 	config.EncoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
-	log, _ := config.Build()
+
+	if level, err := zapcore.ParseLevel(levelStr); err == nil {
+		config.Level = zap.NewAtomicLevelAt(level)
+	}
+
+	log, err := config.Build()
+	if err != nil {
+		return zap.NewNop()
+	}
 	return log
 }
 

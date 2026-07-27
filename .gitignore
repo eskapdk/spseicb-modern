@@ -19,14 +19,14 @@ Thumbs.db
 *.log
 logs/
 
-# Backend (Go)
-backend/tmp/
-backend/*.exe
-backend/*.dll
-backend/*.so
-backend/*.dylib
-backend/vendor/
-backend/coverage.out
+# Go build output
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+coverage.out
+go.work.sum
 
 # Frontend (Node)
 frontend/node_modules/

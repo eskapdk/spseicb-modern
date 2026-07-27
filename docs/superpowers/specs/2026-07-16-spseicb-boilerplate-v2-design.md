@@ -1,7 +1,7 @@
 # SPSE ICB Modern — Full-Stack Boilerplate Design Specification v2
 
 **Date:** 2026-07-16
-**Replaces:** [2026-07-09 design spec](file:///D:/spseicb-modern/docs/superpowers/specs/2026-07-09-spseicb-fullstack-boilerplate-design.md)
+**Replaces:** [2026-07-09 design spec](2026-07-09-spseicb-fullstack-boilerplate-design.md)
 **Architecture:** Microservices + Shared Library + gRPC
 **Stack:** Go 1.26 / React 19 + TanStack / PostgreSQL 16
 
@@ -106,10 +106,10 @@ Production-ready fullstack boilerplate for re-engineering SPSE ICB (Sistem Penga
 ## 3. Repository Structure
 
 ```
-D:\spseicb-modern\
+the repository root\
 │
 ├── pkg/                                    # SHARED GO LIBRARY
-│   ├── go.mod                              # module github.com/<your-org>/spseicb-modern/pkg
+│   ├── go.mod                              # module github.com/eskapdk/spseicb-modern/pkg
 │   ├── auth/
 │   │   ├── jwt.go                          # CreateToken, ValidateToken, RefreshToken
 │   │   ├── middleware.go                   # Gin middleware: RequireAuth()
@@ -347,7 +347,7 @@ D:\spseicb-modern\
 // proto/auth/auth.proto
 syntax = "proto3";
 package auth;
-option go_package = "github.com/<your-org>/spseicb-modern/proto/auth";
+option go_package = "github.com/eskapdk/spseicb-modern/proto/auth";
 
 service AuthService {
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
@@ -383,7 +383,7 @@ message UserRolesResponse {
 // proto/common/common.proto
 syntax = "proto3";
 package common;
-option go_package = "github.com/<your-org>/spseicb-modern/proto/common";
+option go_package = "github.com/eskapdk/spseicb-modern/proto/common";
 
 message PaginationRequest {
   int32 page = 1; int32 limit = 2; string sort = 3; string order = 4;

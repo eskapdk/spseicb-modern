@@ -4,7 +4,7 @@ This task guides you through implementing the Go-based API Gateway that routes H
 
 ## Prerequisites
 - Completed Task 5.
-- Current Directory: `D:\spseicb-modern\services\gateway`
+- Current Directory: `services/gateway`
 
 ## Step-by-Step Instructions
 
@@ -18,7 +18,7 @@ Add dependencies (Gin framework & gRPC client packages):
 
 ### 2. Implement the API Gateway Proxy handler
 Create the gateway reverse proxy router matching tokens to the auth-service dial connection:
-* **File:** `D:\spseicb-modern\services\gateway\cmd\main.go`
+* **File:** `services/gateway/cmd/main.go`
 * **Content:**
   ```go
   package main
@@ -35,7 +35,7 @@ Create the gateway reverse proxy router matching tokens to the auth-service dial
   	"github.com/gin-gonic/gin"
   	"google.golang.org/grpc"
   	"google.golang.org/grpc/credentials/insecure"
-  	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
+  	authpb "github.com/eskapdk/spseicb-modern/proto/gen/auth"
   )
 
   func main() {
@@ -47,17 +47,27 @@ Create the gateway reverse proxy router matching tokens to the auth-service dial
   		log.Fatalf("failed to connect to auth-service: %v", err)
   	}
   	defer conn.Close()
-  	authClient := pb.NewAuthServiceClient(conn)
+  	authClient := authpb.NewAuthServiceClient(conn)
 
   	// Routing proxies
   	authServiceURL, _ := url.Parse("http://localhost:8081")
   	authProxy := httputil.NewSingleHostReverseProxy(authServiceURL)
 
+  	// The gateway answers its own liveness probe. Proxying /health downstream
+  	// would report the gateway as unhealthy whenever auth-service restarts,
+  	// and returns 502 rather than the 200 the success checklist expects.
+  	r.GET("/health", func(c *gin.Context) {
+  		c.JSON(http.StatusOK, gin.H{
+  			"success": true,
+  			"data":    gin.H{"status": "ok", "service": "gateway"},
+  		})
+  	})
+
   	r.Any("/*proxyPath", func(c *gin.Context) {
   		path := c.Request.URL.Path
 
-  		// Allow health checks and login routing
-  		if path == "/api/v1/auth/login" || path == "/health" {
+  		// Login is public: it is how a caller obtains a token in the first place.
+  		if path == "/api/v1/auth/login" {
   			authProxy.ServeHTTP(c.Writer, c.Request)
   			return
   		}
@@ -74,7 +84,7 @@ Create the gateway reverse proxy router matching tokens to the auth-service dial
   		defer cancel()
 
   		// Verify token authenticity via gRPC query
-  		resp, err := authClient.ValidateToken(ctx, &pb.ValidateTokenRequest{Token: token})
+  		resp, err := authClient.ValidateToken(ctx, &authpb.ValidateTokenRequest{Token: token})
   		if err != nil || !resp.Valid {
   			c.JSON(http.StatusUnauthorized, gin.H{"success": false, "error": gin.H{"code": "INVALID_TOKEN", "message": "Token verification failed"}})
   			return

@@ -1,0 +1,105 @@
+name: CI
+
+# Every code snippet in docs/superpowers/plans/ shipped uncompiled, which is how
+# four contradictions survived into main. This workflow is the guard: nothing
+# merges unless it builds, vets, and passes tests on a clean machine.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  GO_VERSION: "1.26"
+  NODE_VERSION: "20"
+
+jobs:
+  backend:
+    name: Go (${{ matrix.job.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job:
+          - name: lint
+            run: make lint
+          - name: test
+            run: make test-race
+          - name: build
+            run: make build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: |
+            pkg/go.sum
+            proto/go.sum
+            services/auth-service/go.sum
+            services/gateway/go.sum
+
+      - name: ${{ matrix.job.name }}
+        run: ${{ matrix.job.run }}
+
+  proto-drift:
+    name: Proto stubs match contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install protoc toolchain
+        run: |
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.34.2
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # Generated code is committed. If regenerating changes anything, the
+      # checked-in stubs drifted from the .proto contract.
+      - name: Regenerate and diff
+        run: |
+          make proto-gen
+          git diff --exit-code -- proto/gen \
+            || (echo "::error::proto/gen is stale — run 'make proto-gen' and commit" && exit 1)
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # `npm run build` is `tsc && vite build`, so this type-checks under
+      # strict mode as well as bundling.
+      - run: npm run build
+
+  docs-portability:
+    name: Docs contain no machine-specific paths
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The plans were authored on a Windows box with an org placeholder; both
+      # made their code samples impossible to follow verbatim.
+      - name: Reject Windows paths and placeholders
+        run: |
+          if grep -rnE 'D:\\\\spseicb|file:///D:/|<your-org>' docs/; then
+            echo "::error::docs must use repo-relative paths and the real module path"
+            exit 1
+          fi

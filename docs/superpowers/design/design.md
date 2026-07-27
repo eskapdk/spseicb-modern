@@ -130,7 +130,7 @@ package repository
 import (
 	"context"
 	"github.com/google/uuid"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/domain/entity"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/domain/entity"
 )
 
 // UserRepository handles user persistence.
@@ -295,7 +295,7 @@ import (
 	"errors"
 	"net/http"
 	"github.com/gin-gonic/gin"
-	apperrors "github.com/<your-org>/spseicb-modern/pkg/errors"
+	apperrors "github.com/eskapdk/spseicb-modern/pkg/errors"
 )
 
 type ErrorPayload struct {

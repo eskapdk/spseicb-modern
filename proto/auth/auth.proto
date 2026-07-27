@@ -1,7 +1,7 @@
 syntax = "proto3";
 package auth;
 
-option go_package = "github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc/pb";
+option go_package = "github.com/eskapdk/spseicb-modern/proto/gen/auth";
 
 service AuthService {
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);

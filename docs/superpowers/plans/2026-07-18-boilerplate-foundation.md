@@ -9,7 +9,7 @@
 **Tech Stack:** Go 1.26, Gin 1.10, GORM 1.25, gRPC 1.65, React 19, TypeScript 5.5, Vite 6, TanStack Router/Query/Table/Form, TailwindCSS 4, PostgreSQL 16.
 
 ## Global Constraints
-- Go modules must import `github.com/<your-org>/spseicb-modern/pkg` for shared libraries.
+- Go modules must import `github.com/eskapdk/spseicb-modern/pkg` for shared libraries.
 - React frontend uses strict TypeScript, TailwindCSS 4, and named exports only.
 - Database schemas must use GORM soft deletes (`deleted_at TIMESTAMP`) and UUID primary keys.
 
@@ -37,7 +37,7 @@ Expected: Empty directories created.
 - [ ] **Step 3: Create pkg/go.mod**
 Create `pkg/go.mod`:
 ```go
-module github.com/<your-org>/spseicb-modern/pkg
+module github.com/eskapdk/spseicb-modern/pkg
 
 go 1.26
 ```
@@ -45,7 +45,7 @@ go 1.26
 - [ ] **Step 4: Create services/gateway/go.mod**
 Create `services/gateway/go.mod`:
 ```go
-module github.com/<your-org>/spseicb-modern/services/gateway
+module github.com/eskapdk/spseicb-modern/services/gateway
 
 go 1.26
 ```
@@ -53,7 +53,7 @@ go 1.26
 - [ ] **Step 5: Create services/auth-service/go.mod**
 Create `services/auth-service/go.mod`:
 ```go
-module github.com/<your-org>/spseicb-modern/services/auth-service
+module github.com/eskapdk/spseicb-modern/services/auth-service
 
 go 1.26
 ```
@@ -65,7 +65,7 @@ package services
 ```
 
 - [ ] **Step 7: Create root go.work**
-Create `go.work` at the root of `D:\spseicb-modern\`:
+Create `go.work` at the root of `the repository root\`:
 ```go
 go 1.26
 
@@ -112,8 +112,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
-	apperrors "github.com/<your-org>/spseicb-modern/pkg/errors"
-	"github.com/<your-org>/spseicb-modern/pkg/response"
+	apperrors "github.com/eskapdk/spseicb-modern/pkg/errors"
+	"github.com/eskapdk/spseicb-modern/pkg/response"
 )
 
 func TestResponse_Error(t *testing.T) {
@@ -179,7 +179,7 @@ import (
 	"errors"
 	"net/http"
 	"github.com/gin-gonic/gin"
-	apperrors "github.com/<your-org>/spseicb-modern/pkg/errors"
+	apperrors "github.com/eskapdk/spseicb-modern/pkg/errors"
 )
 
 type ErrorPayload struct {
@@ -251,7 +251,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
-	"github.com/<your-org>/spseicb-modern/pkg/logger"
+	"github.com/eskapdk/spseicb-modern/pkg/logger"
 )
 
 func TestLogger_Middleware(t *testing.T) {
@@ -350,7 +350,7 @@ package database_test
 import (
 	"testing"
 	"github.com/stretchr/testify/assert"
-	"github.com/<your-org>/spseicb-modern/pkg/database"
+	"github.com/eskapdk/spseicb-modern/pkg/database"
 )
 
 func TestPostgres_InvalidConn(t *testing.T) {
@@ -427,7 +427,7 @@ Create `proto/auth/auth.proto`:
 ```protobuf
 syntax = "proto3";
 package auth;
-option go_package = "github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb";
+option go_package = "github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc/pb";
 
 service AuthService {
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
@@ -510,7 +510,7 @@ import (
 	"context"
 	"errors"
 	"github.com/google/uuid"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/domain/entity"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/domain/entity"
 )
 
 type AuthUseCase struct {
@@ -540,8 +540,8 @@ package grpc
 
 import (
 	"context"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/usecase"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/usecase"
 )
 
 type AuthgRPCServer struct {
@@ -577,9 +577,9 @@ import (
 	"net"
 
 	"google.golang.org/grpc"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
-	authgrpc "github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/usecase"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
+	authgrpc "github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/usecase"
 )
 
 func main() {
@@ -642,7 +642,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
-	"github.com/<your-org>/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
+	"github.com/eskapdk/spseicb-modern/services/auth-service/internal/handler/grpc/pb"
 )
 
 func main() {

@@ -5,7 +5,7 @@ This task guides you through composing the Docker configurations that coordinate
 ## Prerequisites
 - Completed Task 7.
 - Installed Docker and Docker Compose on your OS.
-- Current Directory: `D:\spseicb-modern`
+- Current Directory: `the repository root`
 
 ## Step-by-Step Instructions
 
@@ -19,30 +19,39 @@ Create infrastructure directories:
 
 ### 2. Write Multi-Stage Go compilation Dockerfile
 Create the Go services standard builder layer:
-* **File:** `D:\spseicb-modern\deployments\dockerfiles\go-service.Dockerfile`
+* **File:** `deployments/dockerfiles/go-service.Dockerfile`
 * **Content:**
   ```dockerfile
   FROM golang:1.26-alpine AS builder
   WORKDIR /app
   COPY pkg/ pkg/
   COPY proto/ proto/
-  COPY services/services.go services/
-  # Copy specific service context
-  ARG SERVICE_PATH
-  COPY ${SERVICE_PATH} src/
-  WORKDIR /app/src
-  RUN CGO_ENABLED=0 GOOS=linux go build -o /app/bin/service cmd/main.go
 
-  FROM alpine:latest
-  RUN apk --no-cache add curl
+  # Keep the service at its original path so the `replace ../../pkg` directives
+  # in its go.mod still resolve. Copying it to /app/src instead would make them
+  # point outside the build context and the build fails.
+  ARG SERVICE_PATH
+  COPY ${SERVICE_PATH}/ ${SERVICE_PATH}/
+  WORKDIR /app/${SERVICE_PATH}
+
+  RUN go mod download
+  RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /app/bin/service ./cmd
+
+  FROM alpine:3.20
+  RUN apk --no-cache add curl ca-certificates \
+      && adduser -D -u 10001 appuser
   COPY --from=builder /app/bin/service /service
+  USER appuser
   EXPOSE 8080
   ENTRYPOINT ["/service"]
   ```
 
+  > `go.work` is deliberately **not** copied: it lists every module, but an image
+  > only ever contains one service. The `replace` directives cover the build.
+
 ### 3. Write Compose Orchestration configuration
 Assemble Postgres, PGAdmin, Auth Service, and API Gateway mapping environment coordinates:
-* **File:** `D:\spseicb-modern\deployments\docker-compose.dev.yml`
+* **File:** `deployments/docker-compose.dev.yml`
 * **Content:**
   ```yaml
   services:
